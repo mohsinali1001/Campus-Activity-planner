@@ -17,7 +17,14 @@ export default function App() {
           <Route element={<MainLayout />}>
             <Route index element={<ActivitiesPage />} />
             <Route path="plan" element={<MyPlanPage />} />
-            <Route path="summary" element={<Suspense fallback={<LoadingState message="Loading summary…" />}><SummaryPage /></Suspense>} />
+            <Route
+              path="summary"
+              element={
+                <Suspense fallback={<LoadingState message="Loading summary…" variant="compact" />}>
+                  <SummaryPage />
+                </Suspense>
+              }
+            />
             <Route path="*" element={<ActivitiesPage />} />
           </Route>
         </Routes>

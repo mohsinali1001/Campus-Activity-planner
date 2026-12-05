@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { overlaps, findConflicts, getConflictPairs } from '../src/utils/conflictDetection.js';
 import { validateActivity, validateActivities, normalizeTime } from '../src/utils/activityValidation.js';
 import { planReducer, ACTIONS } from '../src/reducers/planReducer.js';
-import { getCategoryCounts, getSummary } from '../src/utils/summaryCalculations.js';
+import { getCategoryCounts, getSummary, groupByDate } from '../src/utils/summaryCalculations.js';
+import { getConflictMap } from '../src/utils/conflictDetection.js';
 import { parseActivitiesCsv } from '../src/services/csvService.js';
 import { readFileSync } from 'node:fs';
 
@@ -71,4 +72,29 @@ test('T-21 summary counts and category chart data', () => {
   assert.deepEqual(getCategoryCounts(plan), [{ category: 'Workshop', count: 2 }, { category: 'Seminar', count: 1 }]);
   const s = getSummary(plan);
   assert.equal(s.total, 3); assert.equal(s.categoryCount, 2); assert.equal(s.conflictPairs, 1); assert.equal(s.conflictingActivities, 2);
+  assert.equal(groupByDate(plan).length, 2);
+});
+
+test('exact overlap, partial overlap, and getConflictMap', () => {
+  const exactA = act(1, '2026-12-10', '10:00', '12:00');
+  const exactB = act(2, '2026-12-10', '10:00', '12:00');
+  const insideC = act(3, '2026-12-10', '10:30', '11:30');
+  assert.equal(overlaps(exactA, exactB), true);
+  assert.equal(overlaps(exactA, insideC), true);
+  const map = getConflictMap([exactA, exactB, insideC]);
+  assert.equal(map.get(1).length, 2);
+  assert.equal(map.get(2).length, 2);
+  assert.equal(map.get(3).length, 2);
+});
+
+test('CSV parser rejects malformed rows with extra columns while keeping valid rows', () => {
+  const csv = [
+    'id,title,category,date,startTime,endTime,venue',
+    '1,Valid Event,Workshop,2026-12-10,10:00,12:00,Lab 1',
+    '2,Extra Col,Seminar,2026-12-10,13:00,14:00,Hall,ExtraValue',
+  ].join('\n');
+  const { valid, rejected } = parseActivitiesCsv(csv);
+  assert.equal(valid.length, 1);
+  assert.equal(rejected.length, 1);
+  assert.match(rejected[0].reason, /more columns/);
 });

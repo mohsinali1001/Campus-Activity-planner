@@ -1,5 +1,12 @@
 import {
-  createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState,
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
 } from 'react';
 import { ACTIONS, initialPlan, planReducer } from '../reducers/planReducer.js';
 import { findConflicts } from '../utils/conflictDetection.js';
@@ -11,10 +18,12 @@ export function PlanProvider({ children }) {
   const [pending, setPending] = useState(null); // { activity, conflicts } while the student decides
   const [notice, setNotice] = useState(null); // { type, message } toast
 
-  // Keep the latest plan in a ref so `requestAdd` can stay referentially stable.
-  // That is what lets React.memo(ActivityCard) skip re-rendering untouched cards.
+  // Keep the latest plan in a ref so `requestAdd` and `removeActivity` stay referentially stable.
+  // That allows React.memo(ActivityCard) to skip re-rendering untouched cards.
   const planRef = useRef(plan);
-  useEffect(() => { planRef.current = plan; }, [plan]);
+  useEffect(() => {
+    planRef.current = plan;
+  }, [plan]);
 
   const requestAdd = useCallback((activity) => {
     const current = planRef.current;
@@ -24,7 +33,7 @@ export function PlanProvider({ children }) {
     }
     const conflicts = findConflicts(activity, current);
     if (conflicts.length > 0) {
-      setPending({ activity, conflicts }); // never decide silently: ask the student
+      setPending({ activity, conflicts }); // Never decide silently: prompt the student
       return;
     }
     dispatch({ type: ACTIONS.ADD, payload: activity });
@@ -32,7 +41,9 @@ export function PlanProvider({ children }) {
   }, []);
 
   const pendingRef = useRef(pending);
-  useEffect(() => { pendingRef.current = pending; }, [pending]);
+  useEffect(() => {
+    pendingRef.current = pending;
+  }, [pending]);
 
   /** choice: 'keep' | 'replace' | 'cancel' */
   const resolveConflict = useCallback((choice) => {
@@ -40,30 +51,62 @@ export function PlanProvider({ children }) {
     if (!current) return;
     const { activity, conflicts } = current;
     const noun = conflicts.length === 1 ? 'activity' : 'activities';
+
     if (choice === 'keep') {
       dispatch({ type: ACTIONS.ADD, payload: activity });
-      setNotice({ type: 'warning', message: `Added "${activity.title}". It overlaps with ${conflicts.length} other ${noun}.` });
+      setNotice({
+        type: 'warning',
+        message: `Added "${activity.title}" despite overlapping ${conflicts.length} ${noun}.`,
+      });
     } else if (choice === 'replace') {
-      dispatch({ type: ACTIONS.REPLACE, payload: { activity, removeIds: conflicts.map((c) => c.id) } });
-      setNotice({ type: 'success', message: `Replaced the conflicting ${noun} with "${activity.title}".` });
+      dispatch({
+        type: ACTIONS.REPLACE,
+        payload: { activity, removeIds: conflicts.map((c) => c.id) },
+      });
+      setNotice({
+        type: 'success',
+        message: `Replaced ${conflicts.length} conflicting ${noun} with "${activity.title}".`,
+      });
     } else {
-      setNotice({ type: 'info', message: `"${activity.title}" was not added.` });
+      setNotice({
+        type: 'info',
+        message: `Kept your existing plan. "${activity.title}" was not added.`,
+      });
     }
-    pendingRef.current = null; // guards against a double click before React re-renders
+
+    pendingRef.current = null; // Guard against double click before React re-renders
     setPending(null);
   }, []);
 
-  const removeActivity = useCallback((id) => dispatch({ type: ACTIONS.REMOVE, payload: id }), []);
+  const removeActivity = useCallback((id) => {
+    const target = planRef.current.find((a) => a.id === id);
+    dispatch({ type: ACTIONS.REMOVE, payload: id });
+    if (target) {
+      setNotice({ type: 'info', message: `Removed "${target.title}" from your plan.` });
+    }
+  }, []);
+
   const clearPlan = useCallback(() => {
     dispatch({ type: ACTIONS.CLEAR });
-    setNotice({ type: 'info', message: 'Your plan was cleared.' });
+    setNotice({ type: 'info', message: 'Your plan shortlist was cleared.' });
   }, []);
+
   const dismissNotice = useCallback(() => setNotice(null), []);
 
   const planIds = useMemo(() => new Set(plan.map((a) => a.id)), [plan]);
 
   const value = useMemo(
-    () => ({ plan, planIds, pending, notice, requestAdd, resolveConflict, removeActivity, clearPlan, dismissNotice }),
+    () => ({
+      plan,
+      planIds,
+      pending,
+      notice,
+      requestAdd,
+      resolveConflict,
+      removeActivity,
+      clearPlan,
+      dismissNotice,
+    }),
     [plan, planIds, pending, notice, requestAdd, resolveConflict, removeActivity, clearPlan, dismissNotice],
   );
 

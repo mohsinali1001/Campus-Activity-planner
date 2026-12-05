@@ -3,15 +3,22 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      colors: {
-        navy: { 900: '#0B2239', 800: '#12304F', 700: '#17406B', 500: '#41566B', 300: '#8A9BAD' },
-        beacon: { DEFAULT: '#1F6FD1', dark: '#1859A8', light: '#E3EEFB' },
-        mist: '#EEF3F8',
-        signal: { DEFAULT: '#B45309', light: '#FFF4E0', border: '#F2C275' },
-        ok: { DEFAULT: '#1E7B50', light: '#E3F5EC' },
-      },
       fontFamily: {
-        sans: ['"Segoe UI"', 'system-ui', '-apple-system', 'Roboto', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        sans: [
+          'Inter',
+          '"Segoe UI"',
+          'system-ui',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Roboto',
+          '"Helvetica Neue"',
+          'Arial',
+          'sans-serif',
+        ],
+      },
+      boxShadow: {
+        card: '0 1px 2px 0 rgba(15, 23, 42, 0.04), 0 1px 3px 0 rgba(15, 23, 42, 0.06)',
+        'card-hover': '0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -1px rgba(15, 23, 42, 0.04)',
       },
     },
   },

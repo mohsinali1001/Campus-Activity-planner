@@ -1,12 +1,14 @@
 import { Inbox } from 'lucide-react';
 
-export default function EmptyState({ title, message, action }) {
+export default function EmptyState({ icon: Icon = Inbox, title, message, action }) {
   return (
-    <div className="rounded-xl border border-dashed border-navy-300 bg-white p-8 text-center">
-      <Inbox className="mx-auto mb-3 h-9 w-9 text-navy-300" aria-hidden="true" />
-      <h2 className="text-lg font-semibold text-navy-900">{title}</h2>
-      {message && <p className="mx-auto mt-1 max-w-md text-navy-500">{message}</p>}
-      {action && <div className="mt-5 flex justify-center">{action}</div>}
+    <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center shadow-card">
+      <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+        <Icon className="h-6 w-6" aria-hidden="true" />
+      </div>
+      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+      {message && <p className="mx-auto mt-1.5 max-w-md text-sm text-slate-600">{message}</p>}
+      {action && <div className="mt-6 flex justify-center">{action}</div>}
     </div>
   );
 }

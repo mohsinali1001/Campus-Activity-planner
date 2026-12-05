@@ -11,7 +11,7 @@ Students browse fictional campus activities, build a personal plan, resolve sche
 npm install
 cp .env.example .env      # then fill in your Supabase values (section 2)
 npm run dev               # http://localhost:5173
-npm test                  # 12 unit tests for conflict/validation/reducer/CSV logic
+npm test                  # 14 unit tests for conflict/validation/reducer/CSV/summary logic
 npm run build             # production build -> dist/
 ```
 
@@ -78,7 +78,7 @@ Measured from `npm run build` on this project:
 
 | | Before lazy Summary | After |
 |---|---|---|
-| Initial JS | 611.90 kB (179.25 kB gzip) | 223.20 kB (72.14 kB gzip); Summary chunk 389.81 kB loads on demand |
+| Initial JS | 611.90 kB (179.25 kB gzip) | 241.12 kB (75.73 kB gzip); Summary chunk 392.54 kB (108.57 kB gzip) loads on demand |
 
 Pagination before/after (the **Paginate results** checkbox toggles it). In the DevTools Console run
 `document.querySelectorAll('[data-activity-card]').length`:

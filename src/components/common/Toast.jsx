@@ -3,9 +3,21 @@ import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import { usePlan } from '../../context/PlanContext.jsx';
 
 const STYLE = {
-  success: { cls: 'border-ok bg-ok-light text-ok', Icon: CheckCircle2 },
-  warning: { cls: 'border-signal-border bg-signal-light text-signal', Icon: AlertCircle },
-  info: { cls: 'border-beacon bg-beacon-light text-beacon-dark', Icon: Info },
+  success: {
+    cls: 'border-emerald-200 bg-white text-emerald-700 ring-1 ring-emerald-500/15',
+    badge: 'bg-emerald-50 text-emerald-700',
+    Icon: CheckCircle2,
+  },
+  warning: {
+    cls: 'border-amber-200 bg-white text-amber-700 ring-1 ring-amber-500/20',
+    badge: 'bg-amber-50 text-amber-700',
+    Icon: AlertCircle,
+  },
+  info: {
+    cls: 'border-blue-200 bg-white text-blue-700 ring-1 ring-blue-500/15',
+    badge: 'bg-blue-50 text-blue-700',
+    Icon: Info,
+  },
 };
 
 export default function Toast() {
@@ -18,12 +30,30 @@ export default function Toast() {
   }, [notice, dismissNotice]);
 
   return (
-    <div aria-live="polite" role="status" className="pointer-events-none fixed inset-x-0 bottom-20 z-40 flex justify-center px-4 md:bottom-6">
+    <div
+      aria-live="polite"
+      role="status"
+      className="pointer-events-none fixed inset-x-4 bottom-20 z-40 flex justify-center md:inset-x-auto md:bottom-auto md:right-6 md:top-20 md:justify-end"
+    >
       {notice && (
-        <div className={`pointer-events-auto flex max-w-md items-start gap-3 rounded-xl border-l-4 bg-white px-4 py-3 shadow-lg ${STYLE[notice.type].cls}`}>
-          {(() => { const { Icon } = STYLE[notice.type]; return <Icon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />; })()}
-          <p className="text-sm font-medium text-navy-900">{notice.message}</p>
-          <button type="button" onClick={dismissNotice} aria-label="Dismiss message" className="-mr-1 rounded p-1 text-navy-500 hover:bg-mist">
+        <div
+          className={`pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl border px-4 py-3 shadow-lg ${STYLE[notice.type].cls}`}
+        >
+          {(() => {
+            const { Icon, badge } = STYLE[notice.type];
+            return (
+              <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${badge}`}>
+                <Icon className="h-4 w-4" aria-hidden="true" />
+              </span>
+            );
+          })()}
+          <p className="flex-1 text-sm font-medium text-slate-800">{notice.message}</p>
+          <button
+            type="button"
+            onClick={dismissNotice}
+            aria-label="Dismiss notification"
+            className="rounded-lg p-1 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+          >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
